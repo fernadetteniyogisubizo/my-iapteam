@@ -1,1 +1,14 @@
+# dependencies
 node_modules
+
+# env files
+.env
+
+# build outputs
+dist
+build
+
+# vite cache
+.vite
+frontend/node_modules
+backend/node_modules

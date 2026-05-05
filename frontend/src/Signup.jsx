@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useContext } from "react";
+import { useState, useRef, useEffect } from "react";
 import InputField from "./components/InputField";
 import { useNavigate } from "react-router-dom";
 
@@ -7,45 +7,53 @@ function Signup() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
-
   const nameRef = useRef(null);
 
   useEffect(() => {
     nameRef.current.focus();
   }, []);
 
-const handleSignup = async () => {
-  try {
-    const res = await fetch("http://localhost:3000/api/signup", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, password }),
-    });
+  const handleSignup = async () => {
+    setLoading(true);
+    setError("");
 
-    const data = await res.json();
+    try {
+      const res = await fetch("http://localhost:3000/api/auth/signup", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ name, email, password })
+      });
 
-    if (res.ok) {
-      if (data.user && data.token) {
-    localStorage.setItem("token", data.token);
-localStorage.setItem("user", JSON.stringify(data.user)); // Pass token
+      const data = await res.json();
+
+      if (res.ok) {
+        // save token + user
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("user", JSON.stringify(data.user));
+
+        navigate("/dashboard");
+      } else {
+        setError(data.message || "Signup failed");
       }
-      navigate("/dashboard");
-    } else {
-      setError(data.message || "Signup failed");
+    } catch (err) {
+      console.error(err);
+      setError("Network error, could not connect to server");
+    } finally {
+      setLoading(false);
     }
-  } catch (err) {
-    console.error("Signup error:", err);
-    setError("Network error, could not connect to server");
-  }
-};
+  };
 
   return (
     <div className="flex flex-col justify-center items-center w-screen h-screen bg-zinc-500">
       <h1 className="text-2xl py-2 text-white font-bold">Signup Form</h1>
 
-      <div className="w-64 h-auto space-y-4 bg-white rounded-xl shadow-lg shadow-zinc-900 p-4">
+      <div className="w-64 space-y-4 bg-white rounded-xl shadow-lg p-4">
+
         <InputField
           ref={nameRef}
           label="Name"
@@ -71,14 +79,17 @@ localStorage.setItem("user", JSON.stringify(data.user)); // Pass token
           placeholder="Enter your Password"
         />
 
-        {error && <p className="text-red-500 text-sm">{error}</p>}
+        {error && (
+          <p className="text-red-500 text-sm">{error}</p>
+        )}
 
         <button
           type="button"
           onClick={handleSignup}
-          className="h-10 w-full bg-zinc-500 font-bold text-white mt-4 py-2 rounded-lg"
+          disabled={loading}
+          className="h-10 w-full bg-zinc-500 text-white font-bold rounded-lg"
         >
-          Sign Up
+          {loading ? "Signing up..." : "Sign Up"}
         </button>
       </div>
     </div>

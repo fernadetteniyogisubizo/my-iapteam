@@ -1,21 +1,21 @@
 [
   {
     "id": 1,
-    "name": "Deborah",
-    "email": "deborah@example.com",
-    "password": "@123!"
+    "name": "ferna",
+    "email": "fernadetten@gmail.com",
+    "password": "ferna123"
   },
   {
     "id": 2,
-    "name": "paul",
-    "email": "paul@example.com",
-    "password": "paul@123"
+    "name": "niyo",
+    "email": "niyo@gmail.com",
+    "password": "niyo123"
   },
   {
     "id": 3,
-    "name": "jf",
-    "email": "titoinnocentmuvunyi26@gmail.com",
-    "password": "123"
+    "name": "gisubizo",
+    "email": "gisubizo@gmail.com",
+    "password": "gisubizo123"
   },
   {
     "id": 4,
@@ -29,4 +29,6 @@
     "email": "tito@gmail.com",
     "password": "456"
   }
+  
+  
 ]

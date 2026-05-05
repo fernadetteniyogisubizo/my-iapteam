@@ -1,60 +1,50 @@
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import UserList from "./components/UserList.jsx";
-import Todos from "./components/Todos.jsx";
 
 function Dashboard() {
+  const [user, setUser] = useState(null);
   const navigate = useNavigate();
-  
-  // Read user directly from localStorage
-  const userJson = localStorage.getItem("user");
-  const user = userJson ? JSON.parse(userJson) : null;
-  
-  // Read token
-  const token = localStorage.getItem("token");
 
-  // If not logged in, redirect to login
-  if (!token || !user) {
-    navigate("/");
-    return null;
-  }
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    const storedUser = localStorage.getItem("user");
+
+    // 🚨 if not logged in → redirect
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+    }
+  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-    navigate("/");
+    navigate("/login");
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-blue-600 text-white p-4 shadow-lg">
-        <div className="max-w-6xl mx-auto flex justify-between items-center">
-          <div>
-            <h1 className="text-2xl font-bold">Dashboard</h1>
-            <p className="text-sm opacity-90">Welcome: {user?.email}</p>
-          </div>
-          <button
-            className="px-6 py-2 bg-red-500 font-semibold text-white hover:bg-red-600 rounded-lg cursor-pointer transition-colors duration-200"
-            onClick={handleLogout}
-          >
-            Sign Out
-          </button>
+    <div className="w-screen h-screen flex flex-col items-center justify-center bg-gray-200">
+
+      <h1 className="text-3xl font-bold mb-4">Dashboard</h1>
+
+      {user && (
+        <div className="bg-white p-6 rounded shadow">
+          <p><strong>Name:</strong> {user.name}</p>
+          <p><strong>Email:</strong> {user.email}</p>
         </div>
-      </header>
+      )}
 
-      {/* Main Content */}
-      <main className="max-w-6xl mx-auto p-4 md:p-6">
-        {/* Todos Section */}
-        <section className="mb-8">
-          <Todos />
-        </section>
+      <button
+        onClick={handleLogout}
+        className="mt-5 bg-red-500 text-white px-4 py-2 rounded"
+      >
+        Logout
+      </button>
 
-        {/* Users Section */}
-        <section className="bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-xl font-bold text-gray-800 mb-4">All Users</h2>
-          <UserList />
-        </section>
-      </main>
     </div>
   );
 }

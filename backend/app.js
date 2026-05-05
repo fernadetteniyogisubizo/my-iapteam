@@ -1,31 +1,29 @@
 import express from "express";
-import authRoute from "./routes/authRoute.js";
-import todoRoutes from "./routes/todoRoutes.js"; // ADD THIS
 import cors from "cors";
 import mongoose from "mongoose";
+
+import authRoutes from "./routes/authRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
+import todoRoutes from "./routes/todoRoutes.js";
 
 const app = express();
 const PORT = 3000;
 
 app.use(express.json());
-app.use(cors());
+app.use(cors({
+  origin: "http://localhost:5173",
+  credentials: true
+}));
 
-
-// mongodb connection
-
-mongoose.connect("mongodb://localhost:27017/IAP")
+// MongoDB connection
+mongoose.connect("mongodb://127.0.0.1:27017/IAP")
   .then(() => console.log("DB connected"))
-  .catch(err => console.log(err));
+  .catch((err) => console.log("DB error:", err));
 
-
-// routes
-app.use("/api", authRoute);
-app.use("/api/todos", todoRoutes); // ADD THIS
-app.use("/users", userRoutes);
-
-// serve frontend
-app.use(express.static("frontend"));
+// Routes
+app.use("/api/auth", authRoutes);
+app.use("/api/users", userRoutes);
+app.use("/api/todos", todoRoutes);
 
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
